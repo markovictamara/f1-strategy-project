@@ -90,6 +90,8 @@ def get_job(job_id: str):
 def list_jobs():
     jobs = []
     for job_key in r.scan_iter("job:*"):
+        if job_key.endswith(":findings"):
+            continue  # ovo je lista rezultata a ne posao, hgetall na njoj puca i rusi ceo dashboard
         job_id = job_key.split(":", 1)[1]
         job = r.hgetall(job_key)
         job["job_id"] = job_id
