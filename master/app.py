@@ -8,6 +8,7 @@ import time
 import uuid
 import asyncio
 import json
+import os
 
 r = redis.Redis(host="f1-redis", port=6379, decode_responses=True)
 HEARTBEAT_TIMEOUT = 30  # sekundi
@@ -76,6 +77,10 @@ def create_job(job: NewJob):
     r.hset(f"job:{job_id}", mapping={
         "status": "running", "task_type": job.task_type,
         "num_chunks": num_chunks, "done_chunks": 0,
+        # ovo je samo za dashboard, da znam koji je posao koji bez pamcenja job_id
+        "track": os.path.basename(job.track_path).removesuffix(".json"),
+        "temperature_c": job.temperature_c, "rain_probability": job.rain_probability,
+        "created": time.time(),
     })
     return {"job_id": job_id, "num_chunks": num_chunks}
 
@@ -96,6 +101,7 @@ def list_jobs():
         job = r.hgetall(job_key)
         job["job_id"] = job_id
         jobs.append(job)
+    jobs.sort(key=lambda j: float(j.get("created", 0)), reverse=True)  # najnoviji gore
     return jobs
 
 @app.get("/workers")
