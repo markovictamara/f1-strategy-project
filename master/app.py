@@ -81,6 +81,7 @@ def create_job(job: NewJob):
         "track": os.path.basename(job.track_path).removesuffix(".json"),
         "temperature_c": job.temperature_c, "rain_probability": job.rain_probability,
         "created": time.time(),
+        "num_strategies": total_items,
     })
     return {"job_id": job_id, "num_chunks": num_chunks}
 

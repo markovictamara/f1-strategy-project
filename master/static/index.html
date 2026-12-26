@@ -26,7 +26,7 @@
   <table id="workers"><thead><tr><th>worker_id</th><th>status</th><th>live?</th></tr></thead><tbody></tbody></table>
 
   <h2>Poslovi</h2>
-  <table id="jobs"><thead><tr><th>trka</th><th>uslovi</th><th>vreme</th><th>status</th><th>progress</th><th>rezultat</th><th>job_id</th></tr></thead><tbody></tbody></table>
+  <table id="jobs"><thead><tr><th>trka</th><th>uslovi</th><th>vreme</th><th>strategija</th><th>status</th><th>progress</th><th>rezultat</th><th>job_id</th></tr></thead><tbody></tbody></table>
 
 <script>
 // za mehanicare: samo kad se ulazi u boks i koje gume idu na bolid
@@ -74,6 +74,7 @@ async function refresh() {
       <td>${j.track ?? '-'}</td>
       <td>${j.track ? `${j.temperature_c}°C, kiša ${Math.round(j.rain_probability * 100)}%` : '-'}</td>
       <td>${j.created ? new Date(j.created * 1000).toLocaleTimeString('sr-Latn') : '-'}</td>
+      <td>${j.num_strategies ? Number(j.num_strategies).toLocaleString('sr-Latn') : '-'}</td>
       <td class="${j.status === 'done' ? 'done' : ''}">${j.status ?? '-'}</td>
       <td>${j.done_chunks ?? 0}/${j.num_chunks ?? '?'}</td>
       <td>${j.best_strategy_id ? `${j.best_strategy_id} (+${j.best_avg_time_loss_s}s)` : '-'}</td>
