@@ -2,7 +2,7 @@
 <html lang="sr">
 <head>
 <meta charset="UTF-8">
-<title>DRS Dashboard</title>
+<title>F1 Strategy Dashboard</title>
 <style>
   body { font-family: monospace; background: #111; color: #eee; padding: 20px; }
   h2 { color: #7fd; }
@@ -11,7 +11,7 @@
   th { background: #222; }
   .alive { color: #7f7; }
   .dead { color: #f77; }
-  .found { color: #ff0; }
+  .done { color: #ff0; }
 </style>
 </head>
 <body>
@@ -38,9 +38,9 @@ async function refresh() {
     <tr>
       <td>${j.job_id}</td>
       <td>${j.task_type ?? '-'}</td>
-      <td class="${j.status === 'found' ? 'found' : ''}">${j.status ?? '-'}</td>
+      <td class="${j.status === 'done' ? 'done' : ''}">${j.status ?? '-'}</td>
       <td>${j.done_chunks ?? 0}/${j.num_chunks ?? '?'}</td>
-      <td>${j.password ?? j.findings ?? '-'}</td>
+      <td>${j.best_strategy_id ? `${j.best_strategy_id} (+${j.best_avg_time_loss_s}s)` : '-'}</td>
     </tr>`).join('');
 }
 refresh();

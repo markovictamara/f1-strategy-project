@@ -9,7 +9,7 @@ import uuid
 import asyncio
 import json
 
-r = redis.Redis(host="redis", port=6379, decode_responses=True)
+r = redis.Redis(host="f1-redis", port=6379, decode_responses=True)
 HEARTBEAT_TIMEOUT = 30  # sekundi
 REAP_INTERVAL = 5  # sekundi
 
@@ -41,35 +41,30 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 class NewJob(BaseModel):
-    task_type: str = "wpa_crack"       # "wpa_crack", "port_scan" ili sad i "strategy_sim" bas sam kreativna
-    input_list_path: str               # wordlist / lista meta / ili niz strategija ZAVISI od tipa taska
-    target_path: str | None = None     # handshake fajl ILI (za strategy_sim) JSON fajl sa parametrima staze
-    chunk_size: int = 50000
-    temperature_c: float = 25.0        # ovo i ovo dole polje koriste se SAMO kod strategy_sim, ocigledno
+    task_type: str = "strategy_sim"    # zasad jedini tip, ostavljam polje ako dodam jos neki
+    strategies_path: str               # JSON niz strategija
+    track_path: str                    # JSON sa parametrima staze
+    chunk_size: int = 1                # 1 = svaka strategija je svoj komad, da se radnici stvarno podele
+    temperature_c: float = 25.0
     rain_probability: float = 0.0
 
-def count_items(input_list_path: str, task_type: str) -> int:
-    # kod wpa_crack/port_scan lista je obican tekst fajl, red po red
-    # kod strategy_sim lista je JSON niz (vise strategija u jednom fajlu), pa brojimo drugacije
-    if task_type == "strategy_sim":
-        with open(input_list_path) as f:
-            return len(json.load(f)) #rekla sam broj elemente niza ucitanog JSONa
-            #sto? jer je strategies_example.json =1 json niz sa 3 objekta 
-    with open(input_list_path) as f:
-        return sum(1 for _ in f)
+def count_items(strategies_path: str) -> int:
+    with open(strategies_path) as f:
+        return len(json.load(f)) #rekla sam broj elemente niza ucitanog JSONa
+        #sto? jer je strategies_example.json =1 json niz sa 3 objekta
 
 @app.post("/jobs")
 def create_job(job: NewJob):
     job_id = str(uuid.uuid4())
-    total_items = count_items(job.input_list_path, job.task_type)
+    total_items = count_items(job.strategies_path)
     num_chunks = math.ceil(total_items / job.chunk_size)
     for i in range(num_chunks):
         chunk_id = f"{job_id}:{i}"
         r.hset(f"chunk:{chunk_id}", mapping={
             "job_id": job_id,
             "task_type": job.task_type,
-            "target_path": job.target_path or "",
-            "input_list_path": job.input_list_path,
+            "track_path": job.track_path,
+            "strategies_path": job.strategies_path,
             "skip": i * job.chunk_size,
             "limit": job.chunk_size,
             "temperature_c": job.temperature_c, #putuje kroz ceo lanac
@@ -87,7 +82,7 @@ def create_job(job: NewJob):
 @app.get("/jobs/{job_id}")
 def get_job(job_id: str):
     job = r.hgetall(f"job:{job_id}")
-    if job.get("task_type") in ("port_scan", "strategy_sim"):
+    if job:
         job["findings"] = r.lrange(f"job:{job_id}:findings", 0, -1)
     return job
 
@@ -133,8 +128,8 @@ def get_task(worker_id: str):
             return {
                 "chunk_id": chunk_id,
                 "task_type": chunk["task_type"],
-                "target_path": chunk["target_path"],
-                "input_list_path": chunk["input_list_path"],
+                "track_path": chunk["track_path"],
+                "strategies_path": chunk["strategies_path"],
                 "skip": chunk["skip"],
                 "limit": chunk["limit"],
                 "temperature_c": chunk.get("temperature_c", 25.0),
@@ -144,7 +139,6 @@ def get_task(worker_id: str):
 
 class Result(BaseModel):
     chunk_id: str
-    found: bool
     details: str | None = None
 
 @app.post("/workers/{worker_id}/result")
@@ -154,19 +148,10 @@ def submit_result(worker_id: str, result: Result):
     if not claimed:
         return {"ok": True, "note": "already recorded, ignored"}
     job_id = chunk["job_id"]
-    task_type = chunk.get("task_type", "wpa_crack")
+    task_type = chunk.get("task_type", "strategy_sim")
     r.hset(f"chunk:{result.chunk_id}", "status", "done")
     r.hincrby(f"job:{job_id}", "done_chunks", 1)
-    if task_type == "wpa_crack":
-        if result.found:
-            r.hset(f"job:{job_id}", mapping={"status": "found", "password": result.details})
-    elif task_type == "port_scan":
-        if result.found and result.details:
-            r.rpush(f"job:{job_id}:findings", result.details)
-        job = r.hgetall(f"job:{job_id}")
-        if int(job.get("done_chunks", 0)) >= int(job.get("num_chunks", 0)):
-            r.hset(f"job:{job_id}", "status", "done")
-    elif task_type == "strategy_sim":
+    if task_type == "strategy_sim":
         if result.details:
             r.rpush(f"job:{job_id}:findings", result.details)
         job = r.hgetall(f"job:{job_id}")
