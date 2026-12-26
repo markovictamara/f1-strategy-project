@@ -175,6 +175,7 @@ def submit_result(worker_id: str, result: Result):
                 "status": "done",
                 "best_strategy_id": best["id"] if best else "",
                 "best_avg_time_loss_s": best["avg_time_loss_s"] if best else -1,
+                "best_plan": json.dumps(best.get("plan", []) if best else []),
             })
     return {"ok": True}
 

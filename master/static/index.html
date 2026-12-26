@@ -12,10 +12,16 @@
   .alive { color: #7f7; }
   .dead { color: #f77; }
   .done { color: #ff0; }
+  #pit { font-size: 1.4em; margin-bottom: 30px; line-height: 1.8; }
+  .soft { color: #f55; } .medium { color: #ff0; } .hard { color: #fff; }
+  .stop { color: #7fd; font-weight: bold; }
   .id { cursor: pointer; text-decoration: underline dotted; }
 </style>
 </head>
 <body>
+  <h2>Plan za boks</h2>
+  <div id="pit">Jos nema gotove simulacije.</div>
+
   <h2>Radnici</h2>
   <table id="workers"><thead><tr><th>worker_id</th><th>status</th><th>live?</th></tr></thead><tbody></tbody></table>
 
@@ -23,6 +29,25 @@
   <table id="jobs"><thead><tr><th>trka</th><th>uslovi</th><th>vreme</th><th>status</th><th>progress</th><th>rezultat</th><th>job_id</th></tr></thead><tbody></tbody></table>
 
 <script>
+// za mehanicare: samo kad se ulazi u boks i koje gume idu na bolid
+function showPitPlan(job) {
+  if (!job) return;
+  const plan = JSON.parse(job.best_plan);
+  let lap = 0;
+  const lines = plan.map((s, i) => {
+    const from = lap + 1;
+    lap += s.laps;
+    const tyres = `<span class="${s.compound}">${s.compound.toUpperCase()}</span>`;
+    const next = plan[i + 1];
+    const stop = next
+      ? `<div class="stop">PIT na kraju ${lap}. kruga, spremiti <span class="${next.compound}">${next.compound.toUpperCase()}</span></div>`
+      : '';
+    return `<div>krugovi ${from}–${lap}: ${tyres}</div>${stop}`;
+  });
+  document.querySelector('#pit').innerHTML =
+    `<div>${job.track.toUpperCase()}, broj stopova: ${plan.length - 1}</div>` + lines.join('');
+}
+
 const opened = new Set();  // koji job_id su rasklopljeni, da ostanu i posle osvezavanja
 
 function toggle(id) {
@@ -41,6 +66,7 @@ async function refresh() {
     </tr>`).join('');
 
   const jobs = await (await fetch('/jobs')).json();
+  showPitPlan(jobs.find(j => j.best_plan));  // najnoviji gotov posao (lista je vec sortirana)
   const jBody = document.querySelector('#jobs tbody');
   jBody.innerHTML = jobs.map(j => `
     <tr>

@@ -88,7 +88,10 @@ def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, ra
     for strategy in my_strategies:
         losses = [simulate_one_strategy(strategy, track, temperature_c, rain_probability) for _ in range(N_SIMULATIONS)]
         avg_loss = sum(losses) / len(losses)
-        results.append({"id": strategy["id"], "avg_time_loss_s": round(avg_loss, 2)})
+        # plan po krugovima saljem uz rezultat, da dashboard moze da kaze mehanicarima kad je pit
+        plan = [{"compound": s["compound"], "laps": n}
+                for s, n in zip(strategy["stints"], stint_laps(strategy["stints"], track["num_laps"]))]
+        results.append({"id": strategy["id"], "avg_time_loss_s": round(avg_loss, 2), "plan": plan})
         print(f"[{WORKER_ID}] {strategy['id']} -> prosecan gubitak {avg_loss:.2f}s (od {N_SIMULATIONS} simulacija)")
 
     return json.dumps(results)
