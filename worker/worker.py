@@ -7,7 +7,8 @@ import requests
 MASTER_URL = os.environ.get("MASTER_URL", "http://f1-master:8000")
 WORKER_ID = os.environ.get("WORKER_ID", "worker-unknown")
 
-N_SIMULATIONS = 1000  # koliko puta simuliramo SVAKU strategiju (Monte Carlo) - Monako, fino za start
+N_SIMULATIONS = 200  # koliko simuliranih trka prolazi SVAKA strategija (Monte Carlo)
+TOP_N = 5            # radnik salje masteru samo najboljih 5 iz svog komada
 
 # koliko sekundi gube po krugu starosti gume - ovo su MOJE!!! radne procene, treba fino podesiti kasnije
 DEGRADATION_PER_LAP = {"soft": 0.08, "medium": 0.05, "hard": 0.03}
@@ -55,15 +56,22 @@ def stint_laps(stints, total_laps):
         done = end
     return laps
 
-def safety_car_laps(total_laps):
-    # koji krugovi su pod safety carom u jednoj simuliranoj trci, svaki traje 1 ili 2 kruga
-    laps = set()
-    for lap in range(1, total_laps + 1):
-        if lap not in laps and random.random() < safety_car_chance(lap, total_laps):
-            laps.update(range(lap, lap + random.randint(1, 2)))
-    return laps
+def make_scenarios(total_laps, rain_probability):
+    # "scenario" = sta se desilo u jednoj simuliranoj trci (safety car i kisa)
+    # isti seed = iste trke za SVE strategije i na svim radnicima, pa je poredjenje posteno
+    scenarios = []
+    for i in range(N_SIMULATIONS):
+        rng = random.Random(i)
+        safety_car, rain_loss = set(), 0.0
+        for lap in range(1, total_laps + 1):
+            if lap not in safety_car and rng.random() < safety_car_chance(lap, total_laps):
+                safety_car.update(range(lap, lap + rng.randint(1, 2)))
+            if rng.random() < rain_probability / total_laps:
+                rain_loss += rng.uniform(2, 8)   # kisa ili greska vozaca u promenljivim uslovima
+        scenarios.append((safety_car, rain_loss))
+    return scenarios
 
-def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
+def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain_loss):
     # vraca "izgubljeno vreme" u sekundama - NE punu duzinu trke, samo koliko je ova strategija losija od savrsene
     #ovde zapravo izbegavam potrebu da znam idealno vreme kruga za svaku stazu....JER GA NEMAM
     #jer ono zavisi od degradacije guma
@@ -78,15 +86,12 @@ def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
         lap_sum += n
         stop_laps.append(lap_sum)
 
-    safety_car = safety_car_laps(total_laps)
-    total_loss, stint, tire_age = 0.0, 0, 0
+    total_loss, stint, tire_age = rain_loss, 0, 0
     for lap in range(1, total_laps + 1):
         compound = stints[stint]["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
         total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
         tire_age += 1
-        if random.random() < rain_probability / total_laps:
-            total_loss += random.uniform(2, 8)   # kisa ili greska vozaca u promenljivim uslovima
 
         if stint < len(stop_laps):
             under_sc = lap in safety_car
@@ -104,9 +109,10 @@ def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, ra
         all_strategies = json.load(f)
     my_strategies = all_strategies[int(skip):int(skip) + int(limit)]
 
+    scenarios = make_scenarios(track["num_laps"], rain_probability)
     results = []
     for strategy in my_strategies:
-        losses = [simulate_one_strategy(strategy, track, temperature_c, rain_probability) for _ in range(N_SIMULATIONS)]
+        losses = [simulate_one_strategy(strategy, track, temperature_c, sc, rain) for sc, rain in scenarios]
         avg_loss = sum(losses) / len(losses)
         # plan po krugovima saljem uz rezultat, da dashboard moze da kaze mehanicarima kad je pit
         plan, lap_sum = [], 0
@@ -115,9 +121,10 @@ def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, ra
             # sc_from = od kog kruga ekipa mora da bude spremna ako izadje safety car
             plan.append({"compound": s["compound"], "laps": n, "sc_from": max(lap_sum - SC_WINDOW, 1)})
         results.append({"id": strategy["id"], "avg_time_loss_s": round(avg_loss, 2), "plan": plan})
-        print(f"[{WORKER_ID}] {strategy['id']} -> prosecan gubitak {avg_loss:.2f}s (od {N_SIMULATIONS} simulacija)")
 
-    return json.dumps(results)
+    best = sorted(results, key=lambda x: x["avg_time_loss_s"])[:TOP_N]
+    print(f"[{WORKER_ID}] obradjeno {len(results)} strategija, najbolja u komadu: {best[0]['id']}")
+    return json.dumps(best)
 
 def submit_result(chunk_id, details):
     try:
@@ -143,4 +150,3 @@ if __name__ == "__main__":
             float(task["temperature_c"]), float(task["rain_probability"]),
         )
         submit_result(task["chunk_id"], details)
-        print(f"[{WORKER_ID}] REZULTAT: {details}")
