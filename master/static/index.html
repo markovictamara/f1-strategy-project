@@ -40,7 +40,8 @@ function showPitPlan(job) {
     const tyres = `<span class="${s.compound}">${s.compound.toUpperCase()}</span>`;
     const next = plan[i + 1];
     const stop = next
-      ? `<div class="stop">PIT na kraju ${lap}. kruga, spremiti <span class="${next.compound}">${next.compound.toUpperCase()}</span></div>`
+      ? `<div class="stop">PIT na kraju ${lap}. kruga, spremiti <span class="${next.compound}">${next.compound.toUpperCase()}</span></div>` +
+        `<div>ako je safety car od ${s.sc_from}. kruga, ulazi odmah</div>`
       : '';
     return `<div>krugovi ${from}–${lap}: ${tyres}</div>${stop}`;
   });

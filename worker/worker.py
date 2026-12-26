@@ -15,6 +15,9 @@ DEGRADATION_PER_LAP = {"soft": 0.08, "medium": 0.05, "hard": 0.03}
 # koliko je smesa sporija po krugu od soft gume kad su sve nove (sekunde) - isto moje procene
 PACE_DELTA = {"soft": 0.0, "medium": 0.5, "hard": 1.0}
 
+SC_WINDOW = 5        # koliko krugova pre planiranog stopa se isplati uci ako je safety car
+SC_PIT_FACTOR = 0.5  # pit pod safety carom kosta otprilike upola (moja procena)
+
 def register():
     while True:
         try:
@@ -52,29 +55,46 @@ def stint_laps(stints, total_laps):
         done = end
     return laps
 
+def safety_car_laps(total_laps):
+    # koji krugovi su pod safety carom u jednoj simuliranoj trci, svaki traje 1 ili 2 kruga
+    laps = set()
+    for lap in range(1, total_laps + 1):
+        if lap not in laps and random.random() < safety_car_chance(lap, total_laps):
+            laps.update(range(lap, lap + random.randint(1, 2)))
+    return laps
+
 def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
     # vraca "izgubljeno vreme" u sekundama - NE punu duzinu trke, samo koliko je ova strategija losija od savrsene
     #ovde zapravo izbegavam potrebu da znam idealno vreme kruga za svaku stazu....JER GA NEMAM
     #jer ono zavisi od degradacije guma
     #a ona zavisi i od vremenskih uslova, tipa guma, krugova na toj komponenti, staze...... too many variables rn
-    total_loss = 0.0
-    lap_counter = 0
     temp_multiplier = temperature_c / 30.0            # toplije = brze trosenje guma (moja procena)
     abrasiveness_multiplier = track["track_abrasiveness"] / 3.0  # normalizovano oko srednje vrednosti 3
+    total_laps = track["num_laps"]
+    stints = strategy["stints"]
 
-    for stint, laps in zip(strategy["stints"], stint_laps(strategy["stints"], track["num_laps"])):
-        compound = stint["compound"]
+    stop_laps, lap_sum = [], 0  # planirani krug za svaki pit stop
+    for n in stint_laps(stints, total_laps)[:-1]:
+        lap_sum += n
+        stop_laps.append(lap_sum)
+
+    safety_car = safety_car_laps(total_laps)
+    total_loss, stint, tire_age = 0.0, 0, 0
+    for lap in range(1, total_laps + 1):
+        compound = stints[stint]["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
-        for tire_age in range(laps):
-            lap_counter += 1
-            total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
-            if random.random() < safety_car_chance(lap_counter, track["num_laps"]):
-                total_loss += random.uniform(5, 15)  # bezbednosni automobil/incident
-            if random.random() < rain_probability / track["num_laps"]:
-                total_loss += random.uniform(2, 8)   # kisa ili greska vozaca u promenljivim uslovima
-        total_loss += track["pit_loss_seconds"]  # svaki stint se (osim poslednjeg) zavrsava pit-stopom
+        total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
+        tire_age += 1
+        if random.random() < rain_probability / total_laps:
+            total_loss += random.uniform(2, 8)   # kisa ili greska vozaca u promenljivim uslovima
 
-    total_loss -= track["pit_loss_seconds"]  # poslednji stint NE zavrsava se pit-stopom, pa visak oduzimamo
+        if stint < len(stop_laps):
+            under_sc = lap in safety_car
+            # u boks po planu, ili ranije ako je safety car unutar prozora
+            if lap == stop_laps[stint] or (under_sc and lap >= stop_laps[stint] - SC_WINDOW):
+                total_loss += track["pit_loss_seconds"] * (SC_PIT_FACTOR if under_sc else 1)
+                stint += 1
+                tire_age = 0
     return total_loss
 
 def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, rain_probability):
@@ -89,8 +109,11 @@ def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, ra
         losses = [simulate_one_strategy(strategy, track, temperature_c, rain_probability) for _ in range(N_SIMULATIONS)]
         avg_loss = sum(losses) / len(losses)
         # plan po krugovima saljem uz rezultat, da dashboard moze da kaze mehanicarima kad je pit
-        plan = [{"compound": s["compound"], "laps": n}
-                for s, n in zip(strategy["stints"], stint_laps(strategy["stints"], track["num_laps"]))]
+        plan, lap_sum = [], 0
+        for s, n in zip(strategy["stints"], stint_laps(strategy["stints"], track["num_laps"])):
+            lap_sum += n
+            # sc_from = od kog kruga ekipa mora da bude spremna ako izadje safety car
+            plan.append({"compound": s["compound"], "laps": n, "sc_from": max(lap_sum - SC_WINDOW, 1)})
         results.append({"id": strategy["id"], "avg_time_loss_s": round(avg_loss, 2), "plan": plan})
         print(f"[{WORKER_ID}] {strategy['id']} -> prosecan gubitak {avg_loss:.2f}s (od {N_SIMULATIONS} simulacija)")
 
