@@ -1,0 +1,17 @@
+[Unit]
+Description=F1 Master
+After=f1-redis.service
+Requires=f1-redis.service
+
+[Container]
+Image=localhost/f1-master
+ContainerName=f1-master
+Network=f1-net
+PublishPort=8000:8000
+Volume=/Users/tamara/Desktop/F1/data:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

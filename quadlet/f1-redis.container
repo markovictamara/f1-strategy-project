@@ -1,0 +1,14 @@
+[Unit]
+Description=F1 Redis
+
+[Container]
+Image=docker.io/library/redis:7-alpine
+ContainerName=f1-redis
+Network=f1-net
+Volume=/Users/tamara/Desktop/F1/data/redis-data:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

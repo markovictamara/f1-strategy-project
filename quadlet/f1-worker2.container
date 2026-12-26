@@ -1,0 +1,19 @@
+[Unit]
+Description=F1 Worker 2
+After=f1-master.service
+Requires=f1-master.service
+
+[Container]
+Image=localhost/f1-worker
+ContainerName=f1-worker2
+Network=f1-net
+Environment=WORKER_ID=worker-2
+Environment=MASTER_URL=http://f1-master:8000
+Environment=PYTHONUNBUFFERED=1
+Volume=/Users/tamara/Desktop/F1/data:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
