@@ -1,0 +1,9 @@
+{
+  "track_name": "Spa-Francorchamps",
+  "lap_length_km": 7.004,
+  "num_laps": 44,
+  "num_corners": 19,
+  "track_abrasiveness": 3,
+  "pit_loss_seconds": 19,
+  "overtaking_difficulty": 0.25
+}

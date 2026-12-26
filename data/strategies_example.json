@@ -1,0 +1,5 @@
+[
+  {"id": "S1_agresivna", "stints": [{"compound": "soft", "laps": 18}, {"compound": "hard", "laps": 60}]},
+  {"id": "S2_konzervativna", "stints": [{"compound": "medium", "laps": 30}, {"compound": "medium", "laps": 48}]},
+  {"id": "S3_dupli_pit", "stints": [{"compound": "soft", "laps": 15}, {"compound": "medium", "laps": 25}, {"compound": "hard", "laps": 38}]}
+]

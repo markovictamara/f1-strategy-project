@@ -1,4 +1,6 @@
-data/
+data/*
+!data/tracks/
+!data/strategies_example.json
 __pycache__/
 *.pyc
 .DS_Store

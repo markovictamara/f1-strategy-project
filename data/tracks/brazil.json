@@ -1,0 +1,9 @@
+{
+  "track_name": "Interlagos (Brazil)",
+  "lap_length_km": 4.309,
+  "num_laps": 71,
+  "num_corners": 15,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 18,
+  "overtaking_difficulty": 0.30
+}

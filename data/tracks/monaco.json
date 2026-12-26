@@ -1,0 +1,9 @@
+{
+  "track_name": "Monaco",
+  "lap_length_km": 3.337,
+  "num_laps": 78,
+  "num_corners": 19,
+  "track_abrasiveness": 1,
+  "pit_loss_seconds": 20,
+  "overtaking_difficulty": 0.95
+}
