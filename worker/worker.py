@@ -38,6 +38,17 @@ def safety_car_chance(lap, total_laps):
     early_laps_bonus = 0.03 if lap <= 5 else 0.0
     return min(base + first_lap_bonus + early_laps_bonus, 1.0)
 
+def stint_laps(stints, total_laps):
+    # pretvara udele (0.4 = 40% trke) u krugove za konkretnu stazu
+    # zaokruzujem zbir do tog stinta a ne svaki stint posebno, da ukupno uvek bude tacno total_laps
+    laps, share_sum, done = [], 0.0, 0
+    for stint in stints:
+        share_sum += stint["share"]
+        end = round(share_sum * total_laps)
+        laps.append(end - done)
+        done = end
+    return laps
+
 def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
     # vraca "izgubljeno vreme" u sekundama - NE punu duzinu trke, samo koliko je ova strategija losija od savrsene
     #ovde zapravo izbegavam potrebu da znam idealno vreme kruga za svaku stazu....JER GA NEMAM
@@ -48,10 +59,10 @@ def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
     temp_multiplier = temperature_c / 30.0            # toplije = brze trosenje guma (moja procena)
     abrasiveness_multiplier = track["track_abrasiveness"] / 3.0  # normalizovano oko srednje vrednosti 3
 
-    for stint in strategy["stints"]:
+    for stint, laps in zip(strategy["stints"], stint_laps(strategy["stints"], track["num_laps"])):
         compound = stint["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
-        for tire_age in range(stint["laps"]):
+        for tire_age in range(laps):
             lap_counter += 1
             total_loss += deg_rate * tire_age  # starija guma = sporiji krug
             if random.random() < safety_car_chance(lap_counter, track["num_laps"]):

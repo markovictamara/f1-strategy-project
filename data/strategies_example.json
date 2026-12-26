@@ -1,5 +1,12 @@
 [
-  {"id": "S1_agresivna", "stints": [{"compound": "soft", "laps": 18}, {"compound": "hard", "laps": 60}]},
-  {"id": "S2_konzervativna", "stints": [{"compound": "medium", "laps": 30}, {"compound": "medium", "laps": 48}]},
-  {"id": "S3_dupli_pit", "stints": [{"compound": "soft", "laps": 15}, {"compound": "medium", "laps": 25}, {"compound": "hard", "laps": 38}]}
+  {"id": "S1_soft_hard", "stints": [{"compound": "soft", "share": 0.25}, {"compound": "hard", "share": 0.75}]},
+  {"id": "S2_medium_hard", "stints": [{"compound": "medium", "share": 0.40}, {"compound": "hard", "share": 0.60}]},
+  {"id": "S3_soft_medium_hard", "stints": [{"compound": "soft", "share": 0.20}, {"compound": "medium", "share": 0.30}, {"compound": "hard", "share": 0.50}]},
+  {"id": "S4_hard_soft", "stints": [{"compound": "hard", "share": 0.70}, {"compound": "soft", "share": 0.30}]},
+  {"id": "S5_medium_soft", "stints": [{"compound": "medium", "share": 0.65}, {"compound": "soft", "share": 0.35}]},
+  {"id": "S6_soft_medium", "stints": [{"compound": "soft", "share": 0.35}, {"compound": "medium", "share": 0.65}]},
+  {"id": "S7_hard_medium", "stints": [{"compound": "hard", "share": 0.55}, {"compound": "medium", "share": 0.45}]},
+  {"id": "S8_medium_hard_medium", "stints": [{"compound": "medium", "share": 0.30}, {"compound": "hard", "share": 0.40}, {"compound": "medium", "share": 0.30}]},
+  {"id": "S9_soft_hard_soft", "stints": [{"compound": "soft", "share": 0.25}, {"compound": "hard", "share": 0.50}, {"compound": "soft", "share": 0.25}]},
+  {"id": "S10_tri_stopa", "stints": [{"compound": "soft", "share": 0.25}, {"compound": "medium", "share": 0.25}, {"compound": "medium", "share": 0.25}, {"compound": "soft", "share": 0.25}]}
 ]
