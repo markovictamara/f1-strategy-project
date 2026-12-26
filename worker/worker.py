@@ -12,6 +12,9 @@ N_SIMULATIONS = 1000  # koliko puta simuliramo SVAKU strategiju (Monte Carlo) - 
 # koliko sekundi gube po krugu starosti gume - ovo su MOJE!!! radne procene, treba fino podesiti kasnije
 DEGRADATION_PER_LAP = {"soft": 0.08, "medium": 0.05, "hard": 0.03}
 
+# koliko je smesa sporija po krugu od soft gume kad su sve nove (sekunde) - isto moje procene
+PACE_DELTA = {"soft": 0.0, "medium": 0.5, "hard": 1.0}
+
 def register():
     while True:
         try:
@@ -64,7 +67,7 @@ def simulate_one_strategy(strategy, track, temperature_c, rain_probability):
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
         for tire_age in range(laps):
             lap_counter += 1
-            total_loss += deg_rate * tire_age  # starija guma = sporiji krug
+            total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
             if random.random() < safety_car_chance(lap_counter, track["num_laps"]):
                 total_loss += random.uniform(5, 15)  # bezbednosni automobil/incident
             if random.random() < rain_probability / track["num_laps"]:
