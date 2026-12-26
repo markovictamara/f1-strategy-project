@@ -16,6 +16,10 @@ DEGRADATION_PER_LAP = {"soft": 0.08, "medium": 0.05, "hard": 0.03}
 # koliko je smesa sporija po krugu od soft gume kad su sve nove (sekunde) - isto moje procene
 PACE_DELTA = {"soft": 0.0, "medium": 0.5, "hard": 1.0}
 
+# cliff = posle koliko krugova guma naglo "padne" (na stazi sa prosecnim habanjem, 30C) - moje procene
+CLIFF_LAP = {"soft": 20, "medium": 32, "hard": 45}
+CLIFF_PENALTY = 0.3  # koliko sekundi po krugu se dodaje za svaki krug preko cliffa
+
 SC_WINDOW = 5        # koliko krugova pre planiranog stopa se isplati uci ako je safety car
 SC_PIT_FACTOR = 0.5  # pit pod safety carom kosta otprilike upola (moja procena)
 
@@ -80,6 +84,8 @@ def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain_loss)
     abrasiveness_multiplier = track["track_abrasiveness"] / 3.0  # normalizovano oko srednje vrednosti 3
     total_laps = track["num_laps"]
     stints = strategy["stints"]
+    # habanje pomera cliff, ali ublazeno, inace bi na Monaku gume trajale vecno
+    wear = 0.5 + 0.5 * temp_multiplier * abrasiveness_multiplier
 
     stop_laps, lap_sum = [], 0  # planirani krug za svaki pit stop
     for n in stint_laps(stints, total_laps)[:-1]:
@@ -91,6 +97,9 @@ def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain_loss)
         compound = stints[stint]["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
         total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
+        over_cliff = tire_age - CLIFF_LAP[compound] / wear
+        if over_cliff > 0:
+            total_loss += CLIFF_PENALTY * over_cliff  # svaki sledeci krug je sve gori
         tire_age += 1
 
         if stint < len(stop_laps):
