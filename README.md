@@ -1,99 +1,98 @@
-# DRS projekat - Distribuirani sistem za bezbednosno testiranje bežičnih mreža
+# F1 Strategy Project
 
-Poslednji put ažurirano: 10.12.2026.
+Kad stati u boks i koje gume staviti? Ovaj sistem to pokušava da odgovori tako što proba 38.472 strategije i svaku „provoza“ kroz 200 simuliranih trka (Monte Carlo, to jest mnogo ponavljanja sa nasumičnim događajima). Pošto je to dosta računanja za jednog, posao deli više radnika.
 
-Master-worker sistem koji raspodeljuje bezbednosno-testiranje zadatke (probijanje WPA2/WPA3 lozinki, skeniranje portova) preko više nezavisnih radnika, sa ugrađenom otpornošću na otkaze. Rađeno kao semestralni projekat iz predmeta **Distribuirani računarski sistemi** , osnova za dalji rad.
+Rađeno za predmet **Distribuirani računarski sistemi**. Nastao je iz mog ranijeg DRS projekta (bezbednosno testiranje WiFi mreža): arhitektura je ostala, a tema je sad mnogo brža.
 
-## Arhitektura
+## Kako radi
+
 ```
-┌─────────────────────────┐
-│         MASTER          │
-│    (FastAPI + Redis)    │
-│  - deli posao na delove │
-│  - prati stanje radnika │
-│  - detektuje pad radnika│
-│  - agregira rezultate   │
-└────────────┬────────────┘
-             │ REST API (HTTP/JSON)
-   ┌─────────┼─────────┐
-   │         │         │
-┌──▼─-──┐ ┌──▼─-──┐ ┌──▼──-─┐
-│WORKER1│ │WORKER2│ │WORKER3│
-└───────┘ └───────┘ └───────┘
+            MASTER (FastAPI)  <-->  Redis
+          deli posao, prati radnike,
+             skuplja rezultate
+                     |
+              REST (HTTP/JSON)
+           +---------+---------+
+        worker1   worker2     ...
 ```
 
-Radnici nikad direktno ne pričaju sa Redis-om — sva pamet o stanju sistema stoji na jednom mestu, kod mastera. Radnik sam traži posao (pull model); isti poziv služi i kao heartbeat.
+- **Master** deli strategije na delove od po 200.
+- **Radnik** sam traži posao, izračuna ga i vrati 5 najboljih strategija iz svog dela.
+- **Redis** je baza u kojoj master drži poslove i radnike. Radnici je ne diraju direktno.
+- Ako se radnik ne javi duže od **30 s**, master ga proglašava mrtvim i njegov posao dobija neko drugi.
 
-## Ključne osobine
+Sve strategije voze istih 200 trka (isti seed), da poređenje bude pošteno. Ne bi bilo fer da jedna dobije kišu i haos, a druga mirnu nedelju.
 
-- **Generički, ne specifičan za WiFi** — master zna samo "dodela / heartbeat / rezultat"; trenutno podržana dva tipa zadatka: `wpa_crack` (probijanje WPA2/WPA3 lozinke, keyspace splitting preko hashcat `--skip`/`--limit`) i `port_scan` (skeniranje opsega portova)
-- **Otpornost na otkaze na dva nezavisna nivoa:**
-  - aplikativni — heartbeat timeout (30s) + automatska realokacija nedovršenog posla
-  - infrastrukturni — Podman Quadlet (systemd `Restart=always`), kontejner se sam diže posle pada
-- **Idempotentnost** — atomska provera (`HSETNX`) sprečava da dupli/zakasneli rezultat pokvari stanje posla
-- **Trajno stanje** — Redis piše na persistent volume, podaci prežive uklanjanje kontejnera
-- **Live dashboard** — `/dashboard` prikazuje stanje radnika i poslova u realnom vremenu, bez dodatnog koda van dve read-only REST rute
-- **Horizontalno skaliranje bez izmene koda** — dodavanje radnika je samo nova Quadlet jedinica (`workerN.container`)
+## Model
 
-## Tehnologije
+Računa se **izgubljeno vreme** u sekundama, ne ukupno vreme trke. Manje je bolje.
 
-Python 3.12 / FastAPI · Redis 7 · Podman + Quadlet (systemd) · hashcat
+- 1 do 3 stopa, u koracima od 5% trke, stint najmanje 10%, bar dve različite smese
+- gume se troše, brže na abrazivnijim stazama i po vrućini
+- medium je 0,5 s po krugu sporiji od softa, a hard 1,0 s
+- „cliff“: posle 20 (soft), 32 (medium) ili 45 krugova (hard) guma naglo slabi, a temperatura i habanje pomeraju tu granicu
+- safety car je verovatniji na početku trke, traje 1 do 2 kruga i pit je tada duplo jeftiniji
+
+### Šta je stvarno, a šta procena
+
+Dužine staza, broj krugova, krivine i vreme u boksu su iz javnih izvora. **Za sada su sveže provereni samo Monako, Spa, Bahrein i Brazil**, ostalih 20 staza treba još proveriti.
+
+Razlike u brzini guma, cliff i popust na pit pod safety carom su **moje procene**. Ovo nije softver koji bih dala pravom timu (još).
 
 ## Pokretanje
 
-Detaljno uputstvo korak-po-korak (instalacija, build, test scenario, Quadlet) nalazi se u `docs/predlog_projekta.pdf`. Skraćeno:
+Treba: macOS, Podman, Python 3.
 
 ```bash
 podman machine start
-podman build -t drs-master -f master/Containerfile master/
-podman build -t drs-worker -f worker/Containerfile worker/
-podman network create drs-net
-# Quadlet jedinice (.container fajlovi) aktiviraju se unutar Podman VM-a preko:
-#   podman machine ssh
-#   systemctl --user daemon-reload
-#   systemctl --user start redis.service master.service worker1.service worker2.service worker3.service
+podman build -t f1-master master/
+podman build -t f1-worker worker/
+podman network create f1-net     # samo prvi put
 ```
 
-## REST API
+Servisi se pokreću preko Quadlet fajlova iz `quadlet/`, koji se kopiraju u Podman mašinu:
 
-| Metoda i putanja | Svrha |
-|---|---|
-| `POST /jobs` | Kreira novi posao, deli ga na chunk-ove |
-| `GET /jobs/{job_id}` | Status i rezultat jednog posla |
-| `GET /jobs` | Lista svih poslova (dashboard) |
-| `POST /workers/register` | Registracija radnika |
-| `GET /workers/{worker_id}/task` | Radnik traži sledeći posao (ujedno i heartbeat) |
-| `POST /workers/{worker_id}/result` | Radnik vraća rezultat za svoj chunk |
-| `GET /workers` | Lista svih radnika sa statusom (dashboard) |
-| `GET /dashboard` | Statična stranica za uživo praćenje stanja |
-
-## Struktura projekta
-
-```
-drs-projekat/
-├── master/            # FastAPI master servis
-│   ├── app.py
-│   ├── static/        # dashboard (vanilla HTML/JS)
-│   └── Containerfile
-├── worker/             # worker servis (hashcat / port scan)
-│   ├── worker.py
-│   └── Containerfile
-├── quadlet/            # Quadlet (.container) definicije — verzionisane kopije
-├── data/               # test podaci + Redis persistent volume (gitignored)
-└── docs/               # predlog projekta, dnevnik implementacije
+```bash
+podman machine ssh 'mkdir -p ~/.config/containers/systemd && cp /Users/tamara/Desktop/F1/quadlet/*.container ~/.config/containers/systemd/ && systemctl --user daemon-reload && systemctl --user start f1-redis f1-master f1-worker1 f1-worker2'
 ```
 
-## Status — šta je uživo testirano
+Putanje su podešene za moj Mac (`/Users/tamara/Desktop/F1`), pa ih na drugom računaru treba promeniti i ovde i u `.container` fajlovima.
 
-- ✓ End-to-end `wpa_crack` posao (podela, obrada, tačan rezultat)
-- ✓ Kill-test: pad radnika usred posla, automatska realokacija, posao se ipak završi
-- ✓ Quadlet: ubijeni kontejner se sam diže za ~1s, bez ručne intervencije
-- ✓ Idempotentnost: dupli rezultat za završen chunk se odbacuje
-- ✓ Treći radnik dodat kao čista konfiguracija, bez izmene koda
-- ✓ Drugi tip zadatka (`port_scan`) na istoj arhitekturi, bez izmene mehanizma podele posla
-- ✓ Live dashboard (`/dashboard`) sa stanjem radnika i poslova
-- ✓ Redis trajnost — stanje preživljava uklanjanje kontejnera
-- ☐ Finalna dokumentacija
+Kad master proradi, dashboard je na `http://localhost:8000/dashboard/`.
+
+Simulacija (staza, temperatura, verovatnoća kiše, sve strategije):
+
+```bash
+python3 sim.py monaco 28 0.2 sve
+```
+
+Bez `sve` vozi samo mali primer strategija, za brzu probu.
+
+## Merenja
+
+Monako, 28 °C, kiša 20%, Podman mašina sa 6 CPU (MacBook Air M1). Svako vreme mereno jednom.
+
+| Radnika | Vreme | Ubrzanje |
+|---|---|---|
+| 2 | 124 s | 1,00× |
+| 4 | 101 s | 1,23× |
+| 6 | 79 s | 1,57× |
+
+Svaki put isti pobednik: **M60-S40** (medium pa soft, jedan stop), 71,96 s izgubljeno.
+
+Ubrzanje je daleko od idealnih 3×. Pretpostavljam da je razlog to što deo posla pada na štedljiva jezgra M1 čipa, ali to nisam dokazala.
+
+**Kill-test:** od 6 radnika ugasila sam 2 usred posla. Posao se završio za 100 s, s istim rezultatom. Detalji su u `MERENJA.md`.
+
+## Mape staza
+
+Mape su sa Wikimedia Commons. Autori i licence su u [`master/static/tracks/CREDITS.md`](master/static/tracks/CREDITS.md). Skida ih `skini_staze.py`.
+
+## Šta je sledeće
+
+- provera podataka za preostalih 20 staza
+- pravila za 2027. kao poseban izbor sezone
+- kiša koja utiče na izbor guma
 
 ## Autor
 
