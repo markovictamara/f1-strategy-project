@@ -1,0 +1,26 @@
+# Mape staza (Wikipedia / Wikimedia Commons)
+
+- `abu_dhabi.png`: [File:Yas Marina Circuit.png](https://commons.wikimedia.org/wiki/File:Yas_Marina_Circuit.png), autor: Anthony Alessio Tralongo, licenca: CC BY-SA 4.0
+- `australia.svg`: [File:Albert Park Circuit 2021.svg](https://commons.wikimedia.org/wiki/File:Albert_Park_Circuit_2021.svg), autor: AEPA Racing, licenca: CC BY-SA 4.0
+- `austria.svg`: [File:Spielberg bare map numbers contextless 2021 corner names.svg](https://commons.wikimedia.org/wiki/File:Spielberg_bare_map_numbers_contextless_2021_corner_names.svg), autor: I, User:HumanBodyPiloter5 , created this SVG map as a derivative work based on the satellite image of the Spielberg circuit released by w:en:Planet Labs under CC-BY-SA 4.0 in 2018, licenca: CC BY-SA 4.0
+- `azerbaijan.svg`: [File:Baku Formula One circuit map.svg](https://commons.wikimedia.org/wiki/File:Baku_Formula_One_circuit_map.svg), autor: HumanBodyPiloter5, licenca: CC0
+- `bahrain.svg`: [File:Bahrain International Circuit--Grand Prix Layout.svg](https://commons.wikimedia.org/wiki/File:Bahrain_International_Circuit--Grand_Prix_Layout.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `brazil.svg`: [File:Autódromo José Carlos Pace (AKA Interlagos) track map.svg](https://commons.wikimedia.org/wiki/File:Aut%C3%B3dromo_Jos%C3%A9_Carlos_Pace_(AKA_Interlagos)_track_map.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `canada.svg`: [File:Île Notre-Dame (Circuit Gilles Villeneuve).svg](https://commons.wikimedia.org/wiki/File:%C3%8Ele_Notre-Dame_(Circuit_Gilles_Villeneuve).svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `china.svg`: [File:Shanghai International Racing Circuit track map.svg](https://commons.wikimedia.org/wiki/File:Shanghai_International_Racing_Circuit_track_map.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `great_britain.svg`: [File:Circuit Silverstone 2011.svg](https://commons.wikimedia.org/wiki/File:Circuit_Silverstone_2011.svg), autor: AlexJ, licenca: CC0
+- `hungary.svg`: [File:Hungaroring2026.svg](https://commons.wikimedia.org/wiki/File:Hungaroring2026.svg), autor: PhilipTheLeftist, licenca: CC0
+- `italy.svg`: [File:Monza track map.svg](https://commons.wikimedia.org/wiki/File:Monza_track_map.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `japan.svg`: [File:Suzuka circuit map--2005.svg](https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `las_vegas.svg`: [File:2023 Las Vegas street circuit.svg](https://commons.wikimedia.org/wiki/File:2023_Las_Vegas_street_circuit.svg), autor: Valentin JJ., licenca: CC BY-SA 4.0
+- `madrid.svg`: [File:Madring (2026).svg](https://commons.wikimedia.org/wiki/File:Madring_(2026).svg), autor: GabrielStella , Cherkash, licenca: CC BY-SA 3.0
+- `mexico.svg`: [File:Autódromo Hermanos Rodríguez 2015.svg](https://commons.wikimedia.org/wiki/File:Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez_2015.svg), autor: Pitlane02, licenca: CC BY-SA 3.0
+- `miami.svg`: [File:Hard Rock Stadium Circuit 2022.svg](https://commons.wikimedia.org/wiki/File:Hard_Rock_Stadium_Circuit_2022.svg), autor: GabrielStella, licenca: CC BY-SA 3.0
+- `monaco.svg`: [File:Monte Carlo Formula 1 track map.svg](https://commons.wikimedia.org/wiki/File:Monte_Carlo_Formula_1_track_map.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `netherlands.png`: [File:Zandvoort Circuit.png](https://commons.wikimedia.org/wiki/File:Zandvoort_Circuit.png), autor: Anthony Alessio Tralongo, licenca: CC BY-SA 4.0
+- `qatar.svg`: [File:Lusail International Circuit 2023.svg](https://commons.wikimedia.org/wiki/File:Lusail_International_Circuit_2023.svg), autor: Losail.svg : Will Pittenger derivative work: Gpmat, licenca: CC BY-SA 3.0
+- `saudi_arabia.svg`: [File:Jeddah Street Circuit 2021.svg](https://commons.wikimedia.org/wiki/File:Jeddah_Street_Circuit_2021.svg), autor: GabrielStella, licenca: CC BY-SA 3.0
+- `singapore.svg`: [File:Marina Bay circuit 2023.svg](https://commons.wikimedia.org/wiki/File:Marina_Bay_circuit_2023.svg), autor: Cherkash, licenca: CC BY-SA 4.0
+- `spa.svg`: [File:Spa-Francorchamps of Belgium.svg](https://commons.wikimedia.org/wiki/File:Spa-Francorchamps_of_Belgium.svg), autor: Will Pittenger, licenca: CC BY-SA 3.0
+- `spain.svg`: [File:Circuit de Catalunya moto 2021.svg](https://commons.wikimedia.org/wiki/File:Circuit_de_Catalunya_moto_2021.svg), autor: Formula1 Circuit Catalunya.svg : Will Pittenger derivative work: HorsePunchKid , Cs-wolves , Sentoan , Gpmat, licenca: CC BY-SA 3.0
+- `usa_austin.svg`: [File:Austin circuit.svg](https://commons.wikimedia.org/wiki/File:Austin_circuit.svg), autor: Gustavo Girardelli Own work This W3C-unspecified vector image was created with Inkscape ., licenca: CC BY-SA 2.0
