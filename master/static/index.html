@@ -12,15 +12,35 @@
   .alive { color: #7f7; }
   .dead { color: #f77; }
   .done { color: #ff0; }
-  #pit { font-size: 1.4em; margin-bottom: 30px; line-height: 1.8; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; margin-bottom: 30px; }
+  .top section { flex: 0 1 560px; min-width: 320px; }
+  #pit { font-size: 1.15em; }
+  .race { font-size: 1.3em; font-weight: bold; margin-bottom: 12px; }
+  .stint { display: flex; justify-content: space-between; align-items: center; background: #1c1c1c; border-left: 6px solid; border-radius: 4px; padding: 12px 16px; }
+  .stint b { font-size: 1.2em; }
+  .stint.soft { border-color: #f55; } .stint.medium { border-color: #ff0; } .stint.hard { border-color: #fff; }
+  .stop { margin: 8px 0 8px 22px; color: #7fd; }
+  .stop small { display: block; color: #999; margin-top: 4px; }
   .soft { color: #f55; } .medium { color: #ff0; } .hard { color: #fff; }
-  .stop { color: #7fd; font-weight: bold; }
+  #track { display: none; flex: 0 1 460px; min-width: 0; margin: 0 0 0 auto; text-align: right; }
+  /* invert + screen: tamne linije postaju svetle, a bela pozadina nestaje */
+  #map { width: 100%; max-height: 420px; object-fit: contain; filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+  #track a { color: #666; font-size: 0.85em; }
+  @media (max-width: 700px) { .top { flex-direction: column; } .top section, #track { flex: none; width: 100%; min-width: 0; } }
   .id { cursor: pointer; text-decoration: underline dotted; }
 </style>
 </head>
 <body>
-  <h2>Plan za boks</h2>
-  <div id="pit">Jos nema gotove simulacije.</div>
+  <div class="top">
+    <section>
+      <h2>Plan za boks</h2>
+      <div id="pit">Jos nema gotove simulacije.</div>
+    </section>
+    <figure id="track">
+      <img id="map" alt="mapa staze">
+      <figcaption><a href="tracks/CREDITS.md">autori i licence mapa</a></figcaption>
+    </figure>
+  </div>
 
   <h2>Radnici</h2>
   <table id="workers"><thead><tr><th>worker_id</th><th>status</th><th>live?</th></tr></thead><tbody></tbody></table>
@@ -29,24 +49,40 @@
   <table id="jobs"><thead><tr><th>trka</th><th>uslovi</th><th>vreme</th><th>strategija</th><th>status</th><th>progress</th><th>rezultat</th><th>job_id</th></tr></thead><tbody></tbody></table>
 
 <script>
+// mapa se pojavljuje cim posao stigne, ne ceka kraj simulacije
+function showTrack(job) {
+  if (!job || !job.track) return;
+  const map = document.querySelector('#map');
+  if (map.dataset.track === job.track) return;
+  map.dataset.track = job.track;
+  map.onerror = () => { map.onerror = null; map.src = `tracks/${job.track}.png`; };
+  map.src = `tracks/${job.track}.svg`;
+  document.querySelector('#track').style.display = 'block';
+}
+
+const tyre = c => `<b class="${c}">${c.toUpperCase()}</b>`;
+
 // za mehanicare: samo kad se ulazi u boks i koje gume idu na bolid
 function showPitPlan(job) {
-  if (!job) return;
+  if (!job || !job.track) return;
+  const pit = document.querySelector('#pit');
+  const name = job.track.replaceAll('_', ' ').toUpperCase();
+  if (!job.best_plan) {  // najnoviji posao jos nije gotov
+    pit.innerHTML = `<div class="race">${name}</div><div>Simulacija u toku: ${job.done_chunks ?? 0}/${job.num_chunks ?? '?'}</div>`;
+    return;
+  }
   const plan = JSON.parse(job.best_plan);
   let lap = 0;
   const lines = plan.map((s, i) => {
     const from = lap + 1;
     lap += s.laps;
-    const tyres = `<span class="${s.compound}">${s.compound.toUpperCase()}</span>`;
     const next = plan[i + 1];
     const stop = next
-      ? `<div class="stop">PIT na kraju ${lap}. kruga, spremiti <span class="${next.compound}">${next.compound.toUpperCase()}</span></div>` +
-        `<div>ako je safety car od ${s.sc_from}. kruga, ulazi odmah</div>`
+      ? `<div class="stop">▼ PIT na kraju ${lap}. kruga, spremiti ${tyre(next.compound)}<small>ako je safety car od ${s.sc_from}. kruga, ulazi odmah</small></div>`
       : '';
-    return `<div>krugovi ${from}–${lap}: ${tyres}</div>${stop}`;
+    return `<div class="stint ${s.compound}"><span>krugovi ${from}–${lap}</span>${tyre(s.compound)}</div>${stop}`;
   });
-  document.querySelector('#pit').innerHTML =
-    `<div>${job.track.toUpperCase()}, broj stopova: ${plan.length - 1}</div>` + lines.join('');
+  pit.innerHTML = `<div class="race">${name} · broj stopova: ${plan.length - 1}</div>` + lines.join('');
 }
 
 const opened = new Set();  // koji job_id su rasklopljeni, da ostanu i posle osvezavanja
@@ -67,7 +103,8 @@ async function refresh() {
     </tr>`).join('');
 
   const jobs = await (await fetch('/jobs')).json();
-  showPitPlan(jobs.find(j => j.best_plan));  // najnoviji gotov posao (lista je vec sortirana)
+  showTrack(jobs[0]);    // lista je sortirana, prvi je najnoviji
+  showPitPlan(jobs[0]);
   const jBody = document.querySelector('#jobs tbody');
   jBody.innerHTML = jobs.map(j => `
     <tr>
