@@ -1,1 +1,11 @@
-{"track_name": "Azerbaijan (Baku)", "lap_length_km": 6.003, "num_laps": 51, "num_corners": 20, "track_abrasiveness": 2, "pit_loss_seconds": 21, "overtaking_difficulty": 0.35}
+{
+  "track_name": "Azerbaijan (Baku)",
+  "lap_length_km": 6.003,
+  "num_laps": 51,
+  "num_corners": 20,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 21,
+  "overtaking_difficulty": 0.35,
+  "lat": 40.37,
+  "lon": 49.85
+}

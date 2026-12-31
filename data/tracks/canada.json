@@ -1,1 +1,11 @@
-{"track_name": "Canada (Montreal)", "lap_length_km": 4.361, "num_laps": 70, "num_corners": 14, "track_abrasiveness": 2, "pit_loss_seconds": 15, "overtaking_difficulty": 0.30}
+{
+  "track_name": "Canada (Montreal)",
+  "lap_length_km": 4.361,
+  "num_laps": 70,
+  "num_corners": 14,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 15,
+  "overtaking_difficulty": 0.3,
+  "lat": 45.5,
+  "lon": -73.52
+}

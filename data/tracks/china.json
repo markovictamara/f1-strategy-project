@@ -1,1 +1,11 @@
-{"track_name": "China (Shanghai)", "lap_length_km": 5.451, "num_laps": 56, "num_corners": 16, "track_abrasiveness": 3, "pit_loss_seconds": 21, "overtaking_difficulty": 0.35}
+{
+  "track_name": "China (Shanghai)",
+  "lap_length_km": 5.451,
+  "num_laps": 56,
+  "num_corners": 16,
+  "track_abrasiveness": 3,
+  "pit_loss_seconds": 21,
+  "overtaking_difficulty": 0.35,
+  "lat": 31.34,
+  "lon": 121.22
+}

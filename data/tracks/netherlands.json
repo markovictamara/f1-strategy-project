@@ -1,1 +1,11 @@
-{"track_name": "Netherlands (Zandvoort)", "lap_length_km": 4.259, "num_laps": 72, "num_corners": 14, "track_abrasiveness": 2, "pit_loss_seconds": 19, "overtaking_difficulty": 0.70}
+{
+  "track_name": "Netherlands (Zandvoort)",
+  "lap_length_km": 4.259,
+  "num_laps": 72,
+  "num_corners": 14,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 19,
+  "overtaking_difficulty": 0.7,
+  "lat": 52.39,
+  "lon": 4.54
+}

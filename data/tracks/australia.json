@@ -1,1 +1,11 @@
-{"track_name": "Australia (Albert Park)", "lap_length_km": 5.278, "num_laps": 58, "num_corners": 14, "track_abrasiveness": 2, "pit_loss_seconds": 19, "overtaking_difficulty": 0.40}
+{
+  "track_name": "Australia (Albert Park)",
+  "lap_length_km": 5.278,
+  "num_laps": 58,
+  "num_corners": 14,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 19,
+  "overtaking_difficulty": 0.4,
+  "lat": -37.85,
+  "lon": 144.97
+}

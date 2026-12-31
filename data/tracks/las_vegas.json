@@ -1,1 +1,11 @@
-{"track_name": "Las Vegas", "lap_length_km": 6.201, "num_laps": 50, "num_corners": 17, "track_abrasiveness": 2, "pit_loss_seconds": 19, "overtaking_difficulty": 0.35}
+{
+  "track_name": "Las Vegas",
+  "lap_length_km": 6.201,
+  "num_laps": 50,
+  "num_corners": 17,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 19,
+  "overtaking_difficulty": 0.35,
+  "lat": 36.11,
+  "lon": -115.17
+}

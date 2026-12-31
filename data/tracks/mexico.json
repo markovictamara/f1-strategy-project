@@ -1,1 +1,11 @@
-{"track_name": "Mexico City", "lap_length_km": 4.304, "num_laps": 71, "num_corners": 17, "track_abrasiveness": 2, "pit_loss_seconds": 18, "overtaking_difficulty": 0.40}
+{
+  "track_name": "Mexico City",
+  "lap_length_km": 4.304,
+  "num_laps": 71,
+  "num_corners": 17,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 18,
+  "overtaking_difficulty": 0.4,
+  "lat": 19.4,
+  "lon": -99.09
+}

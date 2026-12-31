@@ -1,1 +1,11 @@
-{"track_name": "Singapore", "lap_length_km": 4.940, "num_laps": 62, "num_corners": 19, "track_abrasiveness": 3, "pit_loss_seconds": 25, "overtaking_difficulty": 0.50}
+{
+  "track_name": "Singapore",
+  "lap_length_km": 4.94,
+  "num_laps": 62,
+  "num_corners": 19,
+  "track_abrasiveness": 3,
+  "pit_loss_seconds": 25,
+  "overtaking_difficulty": 0.5,
+  "lat": 1.29,
+  "lon": 103.86
+}

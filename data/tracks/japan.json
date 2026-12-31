@@ -1,1 +1,11 @@
-{"track_name": "Japan (Suzuka)", "lap_length_km": 5.807, "num_laps": 53, "num_corners": 18, "track_abrasiveness": 3, "pit_loss_seconds": 21, "overtaking_difficulty": 0.60}
+{
+  "track_name": "Japan (Suzuka)",
+  "lap_length_km": 5.807,
+  "num_laps": 53,
+  "num_corners": 18,
+  "track_abrasiveness": 3,
+  "pit_loss_seconds": 21,
+  "overtaking_difficulty": 0.6,
+  "lat": 34.84,
+  "lon": 136.54
+}

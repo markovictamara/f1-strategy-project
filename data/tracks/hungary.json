@@ -1,1 +1,11 @@
-{"track_name": "Hungary (Budapest)", "lap_length_km": 4.381, "num_laps": 70, "num_corners": 14, "track_abrasiveness": 2, "pit_loss_seconds": 21, "overtaking_difficulty": 0.80}
+{
+  "track_name": "Hungary (Budapest)",
+  "lap_length_km": 4.381,
+  "num_laps": 70,
+  "num_corners": 14,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 21,
+  "overtaking_difficulty": 0.8,
+  "lat": 47.58,
+  "lon": 19.25
+}

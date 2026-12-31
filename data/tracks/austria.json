@@ -1,1 +1,11 @@
-{"track_name": "Austria (Spielberg)", "lap_length_km": 4.318, "num_laps": 71, "num_corners": 10, "track_abrasiveness": 2, "pit_loss_seconds": 19, "overtaking_difficulty": 0.30}
+{
+  "track_name": "Austria (Spielberg)",
+  "lap_length_km": 4.318,
+  "num_laps": 71,
+  "num_corners": 10,
+  "track_abrasiveness": 2,
+  "pit_loss_seconds": 19,
+  "overtaking_difficulty": 0.3,
+  "lat": 47.22,
+  "lon": 14.76
+}

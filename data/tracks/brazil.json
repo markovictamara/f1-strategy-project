@@ -5,5 +5,7 @@
   "num_corners": 15,
   "track_abrasiveness": 2,
   "pit_loss_seconds": 18,
-  "overtaking_difficulty": 0.30
+  "overtaking_difficulty": 0.3,
+  "lat": -23.7,
+  "lon": -46.7
 }
