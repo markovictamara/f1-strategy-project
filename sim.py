@@ -23,7 +23,11 @@ print("poslato, cekam radnike...")
 
 pocetak = time.time()
 for _ in range(900):  # najvise oko 15 minuta, da ne visi zauvek
-    stanje = json.load(urlopen(f"{URL}/{job_id}"))
+    try:
+        stanje = json.load(urlopen(f"{URL}/{job_id}"))
+    except OSError:
+        time.sleep(1)  # master ili redis se jos dizu, probaj opet
+        continue
     if stanje["status"] == "done":
         print(f"najbolja: {stanje['best_strategy_id']} (gubitak {stanje['best_avg_time_loss_s']}s), trajalo {time.time() - pocetak:.0f}s")
         break
