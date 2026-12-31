@@ -120,6 +120,14 @@ def list_workers():
 @app.post("/workers/register")
 def register_worker(worker_id: str):
     r.hset(f"worker:{worker_id}", mapping={"last_seen": time.time(), "status": "idle"})
+    # radnik se tek prijavio = restartovan je i ne drzi vise nista
+    # sta god je ostalo "assigned" na njemu vracam u red, inace visi zauvek
+    for chunk_key in r.scan_iter("chunk:*"):
+        chunk = r.hgetall(chunk_key)
+        if chunk.get("status") == "assigned" and chunk.get("assigned_to") == worker_id:
+            r.hset(chunk_key, "status", "pending")
+            r.rpush(f"queue:{chunk['job_id']}", chunk_key.split(":", 1)[1])
+            print(f"[master] {worker_id} se ponovo prijavio, vracam {chunk_key} u red", flush=True)
     return {"ok": True}
 
 @app.get("/workers/{worker_id}/task")
