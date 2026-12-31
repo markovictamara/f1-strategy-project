@@ -21,3 +21,14 @@ u sustini taj posao je bio zavrsen sa istim rezultatom ali je vreme sprovodjenja
 | Redis, sa AOF | posao ostao, zaglavio se na 191/193 |
 | (popravka register_worker) | zaglavljeni posao se zavrsio |
 | master | posao zavrsen za 155 s, isti pobednik M60-S40 |
+
+## Pravo vreme na stazi (31.12, uzivo)
+
+vreme.py radi za sve 24 staze.
+
+| Staza | Vreme | Najbolja | Gubitak | Trajanje |
+|---|---|---|---|---|
+| Velika Britanija | 4.3 C, kisa 8% | M35-S65 | 38.65 s | 94 s |
+| Brazil | 29.6 C, kisa 78% | S35-M30-S35 | 87.97 s | 115 s |
+
+Napomena: model jos ne bira gume za kisu.
