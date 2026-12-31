@@ -39,3 +39,12 @@ Napomena: model jos ne bira gume za kisu.
 |---|---|---|---|
 | Monako 15.2 C, bez kise (kontrola) | M55-S45 | 56.67 s | 164 s |
 | Brazil 29.6 C, kisa 78% | S35-S35-M30 | 91.0 s | 168 s |
+
+## Ubrzanje modela sa kisom (1.1.2027)
+
+| Posao | Pre | Posle |
+|---|---|---|
+| Monako 15.2 C, bez kise | 160 i 168 s | 143 s |
+| Brazil 29.6 C, kisa 78% | 168 s | 144 s |
+
+Rezultati su isti pre i posle. Ranije merenje od 115 s nije dostignuto.

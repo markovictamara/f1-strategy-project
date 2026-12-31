@@ -65,9 +65,6 @@ DEGRADATION_PER_LAP.update({"intermediate": 0.05, "wet": 0.04})
 PACE_DELTA.update({"intermediate": 0.0, "wet": 0.0})
 CLIFF_LAP.update({"intermediate": 40, "wet": 50})
 
-def is_wet(rain, lap):
-    return rain is not None and rain[0] <= lap < rain[1]
-
 def make_scenarios(total_laps, rain_probability):
     # "scenario" = sta se desilo u jednoj simuliranoj trci (safety car i kisa)
     # isti seed = iste trke za SVE strategije i na svim radnicima, pa je poredjenje posteno
@@ -102,8 +99,9 @@ def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain):
         stop_laps.append(lap_sum)
 
     total_loss, stint, tire_age = 0.0, 0, 0
+    rain_from, rain_to = (rain[0], rain[1]) if rain else (0, 0)  # 0,0 = nema kise
     for lap in range(1, total_laps + 1):
-        wet = is_wet(rain, lap)
+        wet = rain_from <= lap < rain_to
         compound = rain[2] if wet else stints[stint]["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
         total_loss += PACE_DELTA[compound] + deg_rate * tire_age
@@ -114,22 +112,20 @@ def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain):
         if lap == total_laps:
             break
 
-        under_sc = lap in safety_car
-        pit_cost = track["pit_loss_seconds"] * (SC_PIT_FACTOR if under_sc else 1)
-        if is_wet(rain, lap + 1) != wet:
-            # pocela ili stala kisa, mora u boks
-            total_loss += pit_cost
-            tire_age = 0
-            while stint < len(stop_laps) and lap >= stop_laps[stint]:
-                stint += 1
-        elif wet:
+        next_wet = rain_from <= lap + 1 < rain_to
+        if wet or next_wet:
+            if wet != next_wet:  # pocela ili stala kisa, mora u boks
+                total_loss += track["pit_loss_seconds"] * (SC_PIT_FACTOR if lap in safety_car else 1)
+                tire_age = 0
             # planirani stop koji padne u kisu se preskace
             while stint < len(stop_laps) and lap >= stop_laps[stint]:
                 stint += 1
-        elif stint < len(stop_laps) and (lap == stop_laps[stint] or (under_sc and lap >= stop_laps[stint] - SC_WINDOW)):
-            total_loss += pit_cost
-            stint += 1
-            tire_age = 0
+        elif stint < len(stop_laps):
+            under_sc = lap in safety_car
+            if lap == stop_laps[stint] or (under_sc and lap >= stop_laps[stint] - SC_WINDOW):
+                total_loss += track["pit_loss_seconds"] * (SC_PIT_FACTOR if under_sc else 1)
+                stint += 1
+                tire_age = 0
     return total_loss
 
 def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, rain_probability):
