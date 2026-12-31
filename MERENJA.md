@@ -12,3 +12,12 @@ naravno posle svakog je rezultat bio isti - M60-S40 i gubitak 71.96s od idealnog
 
 odradila kill test - prvo radnik 6 pa 5, provera heartbeat mehanizma - zaista se posle 30s proglasavaju mrtvima - stoperica ne laze
 u sustini taj posao je bio zavrsen sa istim rezultatom ali je vreme sprovodjenja posla bilo 100s
+
+## Testovi otpornosti (31.12, 2 radnika, gasenje posle 40 s)
+
+| Sta gasim | Sta se desilo |
+|---|---|
+| Redis, bez AOF | sve se vratilo, ali posao izgubljen |
+| Redis, sa AOF | posao ostao, zaglavio se na 191/193 |
+| (popravka register_worker) | zaglavljeni posao se zavrsio |
+| master | posao zavrsen za 155 s, isti pobednik M60-S40 |
