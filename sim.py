@@ -10,13 +10,18 @@ if len(sys.argv) < 2:
     sys.exit("fali staza, npr: python3 sim.py monaco 28 0.2")
 
 sve = "sve" in sys.argv
+brojevi = [a for a in sys.argv[2:] if a not in ("sve", "uzivo")]
 posao = {
     "strategies_path": "/data/strategies_all.json" if sve else "/data/strategies_example.json",
     "chunk_size": 200 if sve else 1,  # koliko strategija radnik uzima odjednom
     "track_path": f"/data/tracks/{sys.argv[1]}.json",
-    "temperature_c": float(sys.argv[2]) if len(sys.argv) > 2 else 25,
-    "rain_probability": float(sys.argv[3]) if len(sys.argv) > 3 else 0,
+    "temperature_c": float(brojevi[0]) if brojevi else 25,
+    "rain_probability": float(brojevi[1]) if len(brojevi) > 1 else 0,
 }
+if "uzivo" in sys.argv:
+    from vreme import vreme
+    posao["temperature_c"], posao["rain_probability"] = vreme(sys.argv[1])
+    print("vreme na stazi:", posao["temperature_c"], posao["rain_probability"])
 zahtev = Request(URL, data=json.dumps(posao).encode(), headers={"Content-Type": "application/json"})
 job_id = json.load(urlopen(zahtev))["job_id"]
 print("poslato, cekam radnike...")
