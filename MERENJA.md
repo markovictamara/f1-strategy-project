@@ -32,3 +32,10 @@ vreme.py radi za sve 24 staze.
 | Brazil | 29.6 C, kisa 78% | S35-M30-S35 | 87.97 s | 115 s |
 
 Napomena: model jos ne bira gume za kisu.
+
+## Gume za kisu (31.12)
+
+| Test | Najbolja | Gubitak | Trajanje |
+|---|---|---|---|
+| Monako 15.2 C, bez kise (kontrola) | M55-S45 | 56.67 s | 164 s |
+| Brazil 29.6 C, kisa 78% | S35-S35-M30 | 91.0 s | 168 s |

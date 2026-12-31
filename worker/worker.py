@@ -60,31 +60,40 @@ def stint_laps(stints, total_laps):
         done = end
     return laps
 
+# gume za kisu, brojevi su procene
+DEGRADATION_PER_LAP.update({"intermediate": 0.05, "wet": 0.04})
+PACE_DELTA.update({"intermediate": 0.0, "wet": 0.0})
+CLIFF_LAP.update({"intermediate": 40, "wet": 50})
+
+def is_wet(rain, lap):
+    return rain is not None and rain[0] <= lap < rain[1]
+
 def make_scenarios(total_laps, rain_probability):
     # "scenario" = sta se desilo u jednoj simuliranoj trci (safety car i kisa)
     # isti seed = iste trke za SVE strategije i na svim radnicima, pa je poredjenje posteno
     scenarios = []
     for i in range(N_SIMULATIONS):
         rng = random.Random(i)
-        safety_car, rain_loss = set(), 0.0
+        safety_car = set()
         for lap in range(1, total_laps + 1):
             if lap not in safety_car and rng.random() < safety_car_chance(lap, total_laps):
                 safety_car.update(range(lap, lap + rng.randint(1, 2)))
-            if rng.random() < rain_probability / total_laps:
-                rain_loss += rng.uniform(2, 8)   # kisa ili greska vozaca u promenljivim uslovima
-        scenarios.append((safety_car, rain_loss))
+            rng.random()  # trosim broj da suve trke ostanu iste kao pre
+        # kisa ima svoj generator: (od kog kruga, do kog, koja guma) ili None
+        kisa, rain = random.Random(10000 + i), None
+        if kisa.random() < rain_probability:
+            start = kisa.randint(1, total_laps)
+            end = min(start + kisa.randint(total_laps // 8, total_laps // 2), total_laps + 1)
+            rain = (start, end, "wet" if kisa.random() < 0.2 else "intermediate")
+        scenarios.append((safety_car, rain))
     return scenarios
 
-def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain_loss):
-    # vraca "izgubljeno vreme" u sekundama - NE punu duzinu trke, samo koliko je ova strategija losija od savrsene
-    #ovde zapravo izbegavam potrebu da znam idealno vreme kruga za svaku stazu....JER GA NEMAM
-    #jer ono zavisi od degradacije guma
-    #a ona zavisi i od vremenskih uslova, tipa guma, krugova na toj komponenti, staze...... too many variables rn
-    temp_multiplier = temperature_c / 30.0            # toplije = brze trosenje guma (moja procena)
-    abrasiveness_multiplier = track["track_abrasiveness"] / 3.0  # normalizovano oko srednje vrednosti 3
+def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain):
+    # vraca "izgubljeno vreme" u sekundama, ne punu duzinu trke
+    temp_multiplier = temperature_c / 30.0            # toplije = brze trosenje guma
+    abrasiveness_multiplier = track["track_abrasiveness"] / 3.0
     total_laps = track["num_laps"]
     stints = strategy["stints"]
-    # habanje pomera cliff, ali ublazeno, inace bi na Monaku gume trajale vecno
     wear = 0.5 + 0.5 * temp_multiplier * abrasiveness_multiplier
 
     stop_laps, lap_sum = [], 0  # planirani krug za svaki pit stop
@@ -92,23 +101,35 @@ def simulate_one_strategy(strategy, track, temperature_c, safety_car, rain_loss)
         lap_sum += n
         stop_laps.append(lap_sum)
 
-    total_loss, stint, tire_age = rain_loss, 0, 0
+    total_loss, stint, tire_age = 0.0, 0, 0
     for lap in range(1, total_laps + 1):
-        compound = stints[stint]["compound"]
+        wet = is_wet(rain, lap)
+        compound = rain[2] if wet else stints[stint]["compound"]
         deg_rate = DEGRADATION_PER_LAP[compound] * temp_multiplier * abrasiveness_multiplier
-        total_loss += PACE_DELTA[compound] + deg_rate * tire_age  # tvrdja guma je sporija, a starija jos sporija
+        total_loss += PACE_DELTA[compound] + deg_rate * tire_age
         over_cliff = tire_age - CLIFF_LAP[compound] / wear
         if over_cliff > 0:
-            total_loss += CLIFF_PENALTY * over_cliff  # svaki sledeci krug je sve gori
+            total_loss += CLIFF_PENALTY * over_cliff
         tire_age += 1
+        if lap == total_laps:
+            break
 
-        if stint < len(stop_laps):
-            under_sc = lap in safety_car
-            # u boks po planu, ili ranije ako je safety car unutar prozora
-            if lap == stop_laps[stint] or (under_sc and lap >= stop_laps[stint] - SC_WINDOW):
-                total_loss += track["pit_loss_seconds"] * (SC_PIT_FACTOR if under_sc else 1)
+        under_sc = lap in safety_car
+        pit_cost = track["pit_loss_seconds"] * (SC_PIT_FACTOR if under_sc else 1)
+        if is_wet(rain, lap + 1) != wet:
+            # pocela ili stala kisa, mora u boks
+            total_loss += pit_cost
+            tire_age = 0
+            while stint < len(stop_laps) and lap >= stop_laps[stint]:
                 stint += 1
-                tire_age = 0
+        elif wet:
+            # planirani stop koji padne u kisu se preskace
+            while stint < len(stop_laps) and lap >= stop_laps[stint]:
+                stint += 1
+        elif stint < len(stop_laps) and (lap == stop_laps[stint] or (under_sc and lap >= stop_laps[stint] - SC_WINDOW)):
+            total_loss += pit_cost
+            stint += 1
+            tire_age = 0
     return total_loss
 
 def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, rain_probability):
