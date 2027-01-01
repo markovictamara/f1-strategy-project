@@ -33,40 +33,59 @@ Računa se **izgubljeno vreme** u sekundama, ne ukupno vreme trke. Manje je bolj
 - „cliff“: posle 20 (soft), 32 (medium) ili 45 krugova (hard) guma naglo slabi, a temperatura i habanje pomeraju tu granicu
 - safety car je verovatniji na početku trke, traje 1 do 2 kruga i pit je tada duplo jeftiniji
 
+- kiša pada nekoliko krugova zaredom, pa se ulazi po intermediate ili wet gume
+
 ### Šta je stvarno, a šta procena
 
-Dužine staza, broj krugova, krivine i vreme u boksu su iz javnih izvora. **Za sada su sveže provereni samo Monako, Spa, Bahrein i Brazil**, ostalih 20 staza treba još proveriti.
-
-Razlike u brzini guma, cliff i popust na pit pod safety carom su **moje procene**. Ovo nije softver koji bih dala pravom timu (još).
+Dužine staza i broj krugova su upoređeni sa javnim izvorima. Vreme u boksu i abrazivnost nisu dodatno provereni. Razlike među gumama, cliff, kiša i pit pod safety carom su **moje procene**.
 
 ## Pokretanje
 
-Treba: macOS, Podman, Python 3.
+Treba: macOS, Podman, Python 3. Iz foldera projekta:
 
 ```bash
+podman machine init --cpus 6    # samo prvi put
 podman machine start
+podman network create f1-net    # samo prvi put
+python3 generate.py             # pravi data/strategies_all.json
+mkdir -p data/redis-data data/replay
+sed -i '' "s|/Users/tamara/Desktop/F1|$(pwd)|g" quadlet/*.container
 podman build -t f1-master master/
 podman build -t f1-worker worker/
-podman network create f1-net     # samo prvi put
+podman machine ssh "mkdir -p ~/.config/containers/systemd && cp $(pwd)/quadlet/*.container ~/.config/containers/systemd/ && systemctl --user daemon-reload && systemctl --user start f1-redis f1-master f1-worker1 f1-worker2"
 ```
 
-Servisi se pokreću preko Quadlet fajlova iz `quadlet/`, koji se kopiraju u Podman mašinu:
+Dashboard: `http://localhost:8000/dashboard/`, replay trke: `http://localhost:8000/dashboard/replay.html`.
 
 ```bash
-podman machine ssh 'mkdir -p ~/.config/containers/systemd && cp /Users/tamara/Desktop/F1/quadlet/*.container ~/.config/containers/systemd/ && systemctl --user daemon-reload && systemctl --user start f1-redis f1-master f1-worker1 f1-worker2'
+python3 sim.py monaco 28 0.2 sve      # zadati uslovi
+python3 sim.py monaco uzivo sve       # trenutno vreme na stazi (Open-Meteo)
 ```
 
-Putanje su podešene za moj Mac (`/Users/tamara/Desktop/F1`), pa ih na drugom računaru treba promeniti i ovde i u `.container` fajlovima.
-
-Kad master proradi, dashboard je na `http://localhost:8000/dashboard/`.
-
-Simulacija (staza, temperatura, verovatnoća kiše, sve strategije):
+## Prava trka (OpenF1)
 
 ```bash
-python3 sim.py monaco 28 0.2 sve
+python3 replay_preuzmi.py 2024 "United Kingdom" silverstone_2024
+python3 replay.py silverstone_2024 44                  # krug po krug
+python3 preostalo_master.py silverstone_2024 44 22     # šta dalje od 22. kruga
+python3 replay_pripremi.py silverstone_2024 44         # saveti za replay stranicu
 ```
 
-Bez `sve` vozi samo mali primer strategija, za brzu probu.
+Posle `replay_pripremi.py` treba ponovo napraviti sliku mastera.
+
+## Učenje iz podataka
+
+Linearna regresija procenjuje trošenje guma iz pravih krugova, svaki radnik jednu trku:
+
+```bash
+python3 replay_preuzmi.py 2024 "Bahrain" bahrain_2024
+python3 replay_preuzmi.py 2024 "Spain" spain_2024
+python3 replay_preuzmi.py 2024 "Hungary" hungary_2024
+python3 replay_preuzmi.py 2024 "Japan" japan_2024
+python3 uci_master.py bahrain_2024 spain_2024 hungary_2024 japan_2024
+```
+
+Naučene vrednosti nisu dale bolje slaganje na trci koju model nije video, pa su samo opcija (`NAUCENO=1`).
 
 ## Merenja
 
@@ -90,9 +109,9 @@ Mape su sa Wikimedia Commons. Autori i licence su u [`master/static/tracks/CREDI
 
 ## Šta je sledeće
 
-- provera podataka za preostalih 20 staza
+- bolji model trošenja guma, naučen iz više trka
+- provera vremena u boksu i abrazivnosti
 - pravila za 2027. kao poseban izbor sezone
-- kiša koja utiče na izbor guma
 
 ## Autor
 
