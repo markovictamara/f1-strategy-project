@@ -5,23 +5,7 @@ sys.modules.setdefault("requests", types.ModuleType("requests"))  # worker.py ga
 sys.path.insert(0, "worker")
 import worker as w
 from replay import stanja
-
-def gubitak(plan, s, staza, temp, sc):
-    toplina = temp / 30.0
-    habanje = staza["track_abrasiveness"] / 3.0
-    wear = 0.5 + 0.5 * toplina * habanje
-    guma, starost, ukupno = s["guma"], s["starost"], 0.0
-    stop = plan
-    for krug in range(s["krug"], s["ukupno"] + 1):
-        ukupno += w.PACE_DELTA[guma] + w.DEGRADATION_PER_LAP[guma] * toplina * habanje * starost
-        preko = starost - w.CLIFF_LAP[guma] / wear
-        if preko > 0:
-            ukupno += w.CLIFF_PENALTY * preko
-        starost += 1
-        if stop and (krug == stop[0] or (krug in sc and krug >= stop[0] - w.SC_WINDOW)):
-            ukupno += staza["pit_loss_seconds"] * (w.SC_PIT_FACTOR if krug in sc else 1)
-            guma, starost, stop = stop[1], 0, None
-    return ukupno
+from stanje_model import gubitak, gubitak_kisa
 
 ime, vozac, krug = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 sva = list(stanja(ime, vozac))
@@ -31,38 +15,6 @@ staza = json.load(open("data/tracks/great_britain.json"))
 merenja = json.load(open(f"data/replay/{ime}.json"))["weather"]
 temp = sum(m["air_temperature"] for m in merenja) / len(merenja)
 scenariji = w.make_scenarios(s["ukupno"], 0)
-
-# kisa, sve brojke su moje procene
-RAST, MAKS = float(os.environ.get("RAST", 0.4)), 8.0           # suva guma po mokrom: gubitak po krugu raste sa svakim krugom kise
-INTER_MOKRO, INTER_SUVO = 2.0, 3.0
-
-def gubitak_kisa(p, s, staza, temp, sc, kraj, mokro, vec_dve):
-    toplina = temp / 30.0
-    habanje = staza["track_abrasiveness"] / 3.0
-    wear = 0.5 + 0.5 * toplina * habanje
-    guma, starost, ukupno, menjao = s["guma"].lower(), s["starost"], 0.0, False
-    for krug in range(s["krug"], s["ukupno"] + 1):
-        pada = krug < kraj
-        ukupno += w.PACE_DELTA[guma] + w.DEGRADATION_PER_LAP[guma] * toplina * habanje * starost
-        ukupno += w.CLIFF_PENALTY * max(starost - w.CLIFF_LAP[guma] / wear, 0)
-        if pada:
-            ukupno += INTER_MOKRO if guma == "intermediate" else min(RAST * (mokro + krug - s["krug"]), MAKS)
-        elif guma == "intermediate":
-            ukupno += INTER_SUVO
-        starost += 1
-        if krug == s["ukupno"]:
-            break
-        nova = None
-        if pada and guma != "intermediate" and p is not None and krug >= p:
-            nova = "intermediate"
-        elif not pada and guma == "intermediate":
-            nova = "soft" if s["ukupno"] - krug <= 20 else "medium"
-        if nova:
-            ukupno += staza["pit_loss_seconds"] * (w.SC_PIT_FACTOR if krug in sc else 1)
-            guma, starost, menjao = nova, 0, True
-    if not menjao and not vec_dve:
-        ukupno += staza["pit_loss_seconds"]  # ipak mora drugi stop zbog pravila
-    return ukupno
 
 if s["kisa"] and s["guma"] in ("SOFT", "MEDIUM", "HARD"):
     mokro = 0
