@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>F1 replay</title>
+<style>
+body{background:#111;color:#eee;font-family:monospace;max-width:640px;margin:24px auto;padding:0 12px}
+h1,h2{color:#9fe}
+.kutija{background:#1c1c1c;border-left:6px solid #888;padding:14px;margin:10px 0;font-size:20px}
+.boks{background:#5a1a1a}
+input{width:100%}
+button{font:inherit;padding:8px 18px}
+</style>
+<h1>Replay prave trke</h1>
+<p id="naslov"></p>
+<button id="dugme">pusti</button>
+<input id="klizac" type="range" min="0" value="0">
+<h2 id="krug"></h2>
+<div class="kutija" id="stanje"></div>
+<div class="kutija" id="savet"></div>
+<div class="kutija" id="stvarno"></div>
+<script>
+const boje = {SOFT:"#f55", MEDIUM:"#fd4", HARD:"#eee", INTERMEDIATE:"#4c4", WET:"#48f"};
+const el = id => document.getElementById(id);
+let krugovi = [], tajmer = null;
+function prikazi(i) {
+  const s = krugovi[i];
+  el("klizac").value = i;
+  el("krug").textContent = `krug ${s.krug} / ${s.ukupno}`;
+  el("stanje").textContent = `${s.guma}, stara ${s.starost}` + (s.kisa ? " · KIŠA" : "") + (s.sc ? " · SAFETY CAR" : "");
+  el("stanje").style.borderColor = boje[s.guma] || "#888";
+  el("savet").textContent = "model: " + s.savet;
+  el("savet").className = "kutija" + (s.u_boks ? " boks" : "");
+  el("stvarno").textContent = "stvarno: " + (s.stvarno_boks ? "U BOKS na kraju kruga" : "ostaje na stazi");
+  el("stvarno").className = "kutija" + (s.stvarno_boks ? " boks" : "");
+}
+function stani() { clearInterval(tajmer); tajmer = null; el("dugme").textContent = "pusti"; }
+el("dugme").onclick = () => {
+  if (tajmer) return stani();
+  el("dugme").textContent = "pauza";
+  tajmer = setInterval(() => {
+    const i = +el("klizac").value + 1;
+    i < krugovi.length ? prikazi(i) : stani();
+  }, 800);
+};
+el("klizac").oninput = e => { stani(); prikazi(+e.target.value); };
+fetch("replay.json").then(r => r.json()).then(d => {
+  krugovi = d.krugovi;
+  el("klizac").max = krugovi.length - 1;
+  el("naslov").textContent = `${d.trka}, vozač ${d.vozac}`;
+  prikazi(0);
+});
+</script>
