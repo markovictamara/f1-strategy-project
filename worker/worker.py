@@ -173,6 +173,14 @@ def run_preostalo(track_path, strategies_path, skip, limit, temperature_c, rain_
     print(f"[{WORKER_ID}] preostalo: obradjeno {len(rezultati)} planova")
     return json.dumps(sorted(rezultati, key=lambda r: r["avg_time_loss_s"])[:TOP_N])
 
+def run_uci(track_path, strategies_path, skip, limit, temperature_c, rain_probability):
+    # svaka stavka je jedna trka iz koje ucim
+    from uci_model import nauci
+    with open(strategies_path) as f:
+        trke = json.load(f)[int(skip):int(skip) + int(limit)]
+    print(f"[{WORKER_ID}] ucim iz: {trke}")
+    return json.dumps([{"trka": t, "b": nauci(t)[0]} for t in trke])
+
 def submit_result(chunk_id, details):
     try:
         requests.post(
@@ -192,7 +200,7 @@ if __name__ == "__main__":
             time.sleep(10)
             continue
         print(f"[{WORKER_ID}] dobio komad {task['chunk_id']}, opseg od {task['skip']}, komada {task['limit']}")
-        racunaj = run_preostalo if task["task_type"] == "preostalo" else run_strategy_sim
+        racunaj = {"preostalo": run_preostalo, "uci": run_uci}.get(task["task_type"], run_strategy_sim)
         details = racunaj(
             task["track_path"], task["strategies_path"], task["skip"], task["limit"],
             float(task["temperature_c"]), float(task["rain_probability"]),

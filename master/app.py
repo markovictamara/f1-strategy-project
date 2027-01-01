@@ -9,6 +9,7 @@ import uuid
 import asyncio
 import json
 import os
+from statistics import median
 
 r = redis.Redis(host="f1-redis", port=6379, decode_responses=True)
 HEARTBEAT_TIMEOUT = 30  # sekundi
@@ -186,6 +187,15 @@ def submit_result(worker_id: str, result: Result):
                 "best_avg_time_loss_s": best["avg_time_loss_s"] if best else -1,
                 "best_plan": json.dumps(best.get("plan", []) if best else []),
             })
+    elif task_type == "uci":
+        r.rpush(f"job:{job_id}:findings", result.details)
+        job = r.hgetall(f"job:{job_id}")
+        if int(job["done_chunks"]) >= int(job["num_chunks"]):
+            svi = [t for e in r.lrange(f"job:{job_id}:findings", 0, -1) for t in json.loads(e)]
+            naucene = {k: round(median([t["b"][k] for t in svi if k in t["b"]]), 3)
+                       for k in sorted({k for t in svi for k in t["b"]})}
+            r.hset(f"job:{job_id}", mapping={"status": "done", "naucene": json.dumps(naucene),
+                   "best_strategy_id": "naucene gume", "best_avg_time_loss_s": 0, "best_plan": "[]"})
     return {"ok": True}
 
 app.mount("/dashboard", StaticFiles(directory="static", html=True), name="dashboard")

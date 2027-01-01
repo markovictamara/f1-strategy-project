@@ -2,5 +2,5 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY worker.py stanje_model.py ./
+COPY worker.py stanje_model.py uci_model.py ./
 CMD ["python3", "worker.py"]

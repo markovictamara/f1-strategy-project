@@ -57,3 +57,13 @@ Rezultati su isti pre i posle. Ranije merenje od 115 s nije dostignuto.
 | 22 | inter na krugu 22 | 85.12 s | 10 s |
 
 Isti rezultat kao lokalno racunanje.
+
+## Ucenje trosenja guma, svaki radnik jedna trka (1.1.2027)
+
+Trke 2024: Bahrein, Spanija, Madjarska, Japan. Medijana, trajalo 7 s.
+
+| Po krugu starosti | Nauceno | Ranija procena |
+|---|---|---|
+| soft | 0.108 s | 0.08 s |
+| medium | 0.085 s | 0.05 s |
+| hard | 0.095 s | 0.03 s |
