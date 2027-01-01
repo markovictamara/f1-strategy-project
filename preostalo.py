@@ -1,6 +1,6 @@
 # sta dalje od trenutnog kruga (za sad samo suvo, najvise jedan stop)
 # upotreba: python3 preostalo.py silverstone_2024 44 15
-import json, random, sys, types
+import json, os, random, sys, types
 sys.modules.setdefault("requests", types.ModuleType("requests"))  # worker.py ga uvozi, ovde mi ne treba
 sys.path.insert(0, "worker")
 import worker as w
@@ -33,7 +33,7 @@ temp = sum(m["air_temperature"] for m in merenja) / len(merenja)
 scenariji = w.make_scenarios(s["ukupno"], 0)
 
 # kisa, sve brojke su moje procene
-RAST, MAKS = 0.4, 8.0            # suva guma po mokrom: gubitak po krugu raste sa svakim krugom kise
+RAST, MAKS = float(os.environ.get("RAST", 0.4)), 8.0           # suva guma po mokrom: gubitak po krugu raste sa svakim krugom kise
 INTER_MOKRO, INTER_SUVO = 2.0, 3.0
 
 def gubitak_kisa(p, s, staza, temp, sc, kraj, mokro, vec_dve):
