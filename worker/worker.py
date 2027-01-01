@@ -13,6 +13,10 @@ TOP_N = 5            # radnik salje masteru samo najboljih 5 iz svog komada
 # koliko sekundi gube po krugu starosti gume - ovo su MOJE!!! radne procene, treba fino podesiti kasnije
 DEGRADATION_PER_LAP = {"soft": 0.08, "medium": 0.05, "hard": 0.03}
 
+# proba: trosenje nauceno iz 4 prave trke (uci.py), svedeno na prosecne uslove
+if os.environ.get("NAUCENO"):
+    DEGRADATION_PER_LAP = {"soft": 0.126, "medium": 0.099, "hard": 0.110}
+
 # koliko je smesa sporija po krugu od soft gume kad su sve nove (sekunde) - isto moje procene
 PACE_DELTA = {"soft": 0.0, "medium": 0.5, "hard": 1.0}
 

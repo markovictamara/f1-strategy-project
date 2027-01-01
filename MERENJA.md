@@ -67,3 +67,13 @@ Trke 2024: Bahrein, Spanija, Madjarska, Japan. Medijana, trajalo 7 s.
 | soft | 0.108 s | 0.08 s |
 | medium | 0.085 s | 0.05 s |
 | hard | 0.095 s | 0.03 s |
+
+## Naucene vs procenjene gume (Silverstone 2024, nije koriscen za ucenje)
+
+| Pogled sa kruga | Procene | Naucene (NAUCENO=1) |
+|---|---|---|
+| 15 (suvo) | stop na 29 | stop na 27 |
+| 19 (kisa) | inter na 21 | inter na 19 |
+| 22 i 25 (kisa) | odmah | odmah |
+
+Naucene vrednosti nisu pokazale bolje slaganje, pa ostaju samo kao opcija.
