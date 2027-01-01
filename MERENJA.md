@@ -48,3 +48,12 @@ Napomena: model jos ne bira gume za kisu.
 | Brazil 29.6 C, kisa 78% | 168 s | 144 s |
 
 Rezultati su isti pre i posle. Ranije merenje od 115 s nije dostignuto.
+
+## Od trenutnog kruga preko radnika (1.1.2027, Silverstone 2024)
+
+| Krug | Preporuka | Gubitak | Trajanje |
+|---|---|---|---|
+| 15 | boks 29 soft | 52.08 s | 7 s |
+| 22 | inter na krugu 22 | 85.12 s | 10 s |
+
+Isti rezultat kao lokalno racunanje.

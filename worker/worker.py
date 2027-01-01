@@ -152,6 +152,27 @@ def run_strategy_sim(track_path, strategies_path, skip, limit, temperature_c, ra
     print(f"[{WORKER_ID}] obradjeno {len(results)} strategija, najbolja u komadu: {best[0]['id']}")
     return json.dumps(best)
 
+def run_preostalo(track_path, strategies_path, skip, limit, temperature_c, rain_probability):
+    # isti potpis kao run_strategy_sim, ali svaka stavka je jedan plan od trenutnog kruga
+    import stanje_model as m
+    with open(track_path) as f:
+        track = json.load(f)
+    with open(strategies_path) as f:
+        stavke = json.load(f)[int(skip):int(skip) + int(limit)]
+    rezultati = []
+    for x in stavke:
+        s, p = x["stanje"], x["p"]
+        g = []
+        for i, (sc, _) in enumerate(make_scenarios(s["ukupno"], 0)):
+            if s["kisa"]:
+                kraj = s["krug"] + random.Random(20000 + i).randint(3, 25)
+                g.append(m.gubitak_kisa(p, s, track, temperature_c, sc, kraj, x["mokro"], x["vec_dve"]))
+            else:
+                g.append(m.gubitak(p, dict(s, guma=s["guma"].lower()), track, temperature_c, sc))
+        rezultati.append({"id": x["id"], "avg_time_loss_s": round(sum(g) / len(g), 2), "plan": []})
+    print(f"[{WORKER_ID}] preostalo: obradjeno {len(rezultati)} planova")
+    return json.dumps(sorted(rezultati, key=lambda r: r["avg_time_loss_s"])[:TOP_N])
+
 def submit_result(chunk_id, details):
     try:
         requests.post(
@@ -171,7 +192,8 @@ if __name__ == "__main__":
             time.sleep(10)
             continue
         print(f"[{WORKER_ID}] dobio komad {task['chunk_id']}, opseg od {task['skip']}, komada {task['limit']}")
-        details = run_strategy_sim(
+        racunaj = run_preostalo if task["task_type"] == "preostalo" else run_strategy_sim
+        details = racunaj(
             task["track_path"], task["strategies_path"], task["skip"], task["limit"],
             float(task["temperature_c"]), float(task["rain_probability"]),
         )

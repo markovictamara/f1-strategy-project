@@ -168,7 +168,7 @@ def submit_result(worker_id: str, result: Result):
     task_type = chunk.get("task_type", "strategy_sim")
     r.hset(f"chunk:{result.chunk_id}", "status", "done")
     r.hincrby(f"job:{job_id}", "done_chunks", 1)
-    if task_type == "strategy_sim":
+    if task_type in ("strategy_sim", "preostalo"):
         if result.details:
             r.rpush(f"job:{job_id}:findings", result.details)
         job = r.hgetall(f"job:{job_id}")
