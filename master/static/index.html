@@ -92,6 +92,19 @@ function toggle(id) {
   refresh();
 }
 
+const uslovi = j => {
+  if (!j.track || j.task_type === 'uci') return '-';
+  const t = `${Number(j.temperature_c).toFixed(1)}°C`;
+  if (j.task_type === 'preostalo') return `${t}, usred trke`;  // ovom poslu ni ne saljem sansu za kisu
+  return `${t}, kiša ${Math.round(j.rain_probability * 100)}%`;
+};
+
+const rezultat = j => {
+  if (!j.best_strategy_id) return '-';
+  if (j.task_type === 'uci') return 'naučene vrednosti';
+  return `${j.best_strategy_id} (+${j.best_avg_time_loss_s}s)`;
+};
+
 async function refresh() {
   const workers = await (await fetch('/workers')).json();
   const wBody = document.querySelector('#workers tbody');
@@ -103,18 +116,19 @@ async function refresh() {
     </tr>`).join('');
 
   const jobs = await (await fetch('/jobs')).json();
-  showTrack(jobs[0]);    // lista je sortirana, prvi je najnoviji
-  showPitPlan(jobs[0]);
+  const sim = jobs.find(j => j.task_type === 'strategy_sim');  // plan i mapa samo za prave simulacije
+  showTrack(sim);
+  showPitPlan(sim);
   const jBody = document.querySelector('#jobs tbody');
   jBody.innerHTML = jobs.map(j => `
     <tr>
-      <td>${j.track ?? '-'}</td>
-      <td>${j.track ? `${j.temperature_c}°C, kiša ${Math.round(j.rain_probability * 100)}%` : '-'}</td>
+      <td>${j.task_type === 'uci' ? 'učenje guma' : (j.track ?? '-')}</td>
+      <td>${uslovi(j)}</td>
       <td>${j.created ? new Date(j.created * 1000).toLocaleTimeString('sr-Latn') : '-'}</td>
       <td>${j.num_strategies ? Number(j.num_strategies).toLocaleString('sr-Latn') : '-'}</td>
       <td class="${j.status === 'done' ? 'done' : ''}">${j.status ?? '-'}</td>
       <td>${j.done_chunks ?? 0}/${j.num_chunks ?? '?'}</td>
-      <td>${j.best_strategy_id ? `${j.best_strategy_id} (+${j.best_avg_time_loss_s}s)` : '-'}</td>
+      <td>${rezultat(j)}</td>
       <td class="id" title="klikni" onclick="toggle('${j.job_id}')">${opened.has(j.job_id) ? j.job_id : j.job_id.slice(0, 8) + '…'}</td>
     </tr>`).join('');
 }
