@@ -4,7 +4,6 @@ Kad stati u boks i koje gume staviti? Ovaj sistem to pokušava da odgovori tako 
 
 Rađeno za predmet **Distribuirani računarski sistemi**. Nastao je iz mog ranijeg DRS projekta (bezbednosno testiranje WiFi mreža): arhitektura je ostala, a tema je sad mnogo brža.
 
-![Dashboard](docs/dashboard.png)
 
 ## Kako radi
 
